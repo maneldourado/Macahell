@@ -1,0 +1,7 @@
+using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using System.IO;
+[InitializeOnLoad] public static class CampusSetup {
+ static CampusSetup(){EditorApplication.delayCall+=Ensure;}
+ [MenuItem("Corredor 13/Abrir jogo")] public static void Open(){Ensure();if(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())EditorSceneManager.OpenScene("Assets/Scenes/EntradaOriginal.unity");}
+ static void Ensure(){if(EditorApplication.isPlayingOrWillChangePlaymode)return;string p="Assets/Scenes/EntradaOriginal.unity";if(!File.Exists(p)){Directory.CreateDirectory("Assets/Scenes");var s=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);EditorSceneManager.SaveScene(s,p);}EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(p,true)};}
+}
+public sealed class CampusImport : AssetPostprocessor {void OnPreprocessTexture(){if(!assetPath.StartsWith("Assets/Resources/Campus/"))return;var t=(TextureImporter)assetImporter;t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.filterMode=FilterMode.Point;t.mipmapEnabled=false;t.textureCompression=TextureImporterCompression.Uncompressed;t.alphaIsTransparency=true;t.npotScale=TextureImporterNPOTScale.None;var s=new TextureImporterSettings();t.ReadTextureSettings(s);s.spriteMeshType=SpriteMeshType.FullRect;s.spriteAlignment=(int)(assetPath.EndsWith("6.png")||assetPath.EndsWith("7.png")?SpriteAlignment.Center:SpriteAlignment.BottomCenter);t.SetTextureSettings(s);}}
